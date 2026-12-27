@@ -12,3 +12,46 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebas
 
 // Auth State Observer onAuthStateChanged(auth, (user) => { if (user) { console.log("User is signed in:", user.uid); } else { console.log("User is signed out"); } });
 const getStartedBtn = document.getElementById('get-started-btn'); if (getStartedBtn) { getStartedBtn.addEventListener('click', (event) => { // Add your click event handling logic here console.log('Get Started button clicked!', event); }); }
+document.addEventListener('DOMContentLoaded', () => {
+
+  const getStartedBtn = document.getElementById('getStartedBtn');
+
+  const loginSection = document.getElementById('loginSection');
+
+  const loginForm = document.getElementById('loginForm');
+
+  getStartedBtn.addEventListener('click', (e) => {
+
+    e.stopPropagation();
+
+    loginSection.style.display = loginSection.style.display === 'none' ? 'block' : 'none';
+
+  });
+
+  document.addEventListener('click', (e) => {
+
+    if (!loginSection.contains(e.target) && e.target !== getStartedBtn) {
+
+      loginSection.style.display = 'none';
+
+    }
+
+  });
+
+  loginForm.addEventListener('submit', (e) => {
+
+    e.preventDefault();
+
+    const email = document.getElementById('loginEmail').value;
+
+    const password = document.getElementById('loginPassword').value;
+
+    console.log('Login submitted:', email);
+
+    // Add your authentication logic here
+
+  });
+
+});
+
+```
