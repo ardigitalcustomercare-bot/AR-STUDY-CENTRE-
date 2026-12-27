@@ -11,3 +11,4 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebas
 // Example Logout Function export async function logoutUser() { try { await signOut(auth); console.log("Logged out successfully"); } catch (error) { console.error("Logout error:", error.message); throw error; } }
 
 // Auth State Observer onAuthStateChanged(auth, (user) => { if (user) { console.log("User is signed in:", user.uid); } else { console.log("User is signed out"); } });
+const getStartedBtn = document.getElementById('get-started-btn'); if (getStartedBtn) { getStartedBtn.addEventListener('click', (event) => { // Add your click event handling logic here console.log('Get Started button clicked!', event); }); }
