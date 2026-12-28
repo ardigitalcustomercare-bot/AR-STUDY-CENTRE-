@@ -1,115 +1,78 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"; import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-
-// TODO: Replace with your web app's Firebase configuration const firebaseConfig = { apiKey: "YOUR_API_KEY", authDomain: "YOUR_AUTH_DOMAIN", projectId: "YOUR_PROJECT_ID", storageBucket: "YOUR_STORAGE_BUCKET", messagingSenderId: "YOUR_MESSAGING_SENDER_ID", appId: "YOUR_APP_ID" };
-
-// Initialize Firebase const app = initializeApp(firebaseConfig); const auth = getAuth(app);
-
-// Example Login Function export async function loginUser(email, password) { try { const userCredential = await signInWithEmailAndPassword(auth, email, password); console.log("Logged in successfully:", userCredential.user); return userCredential.user; } catch (error) { console.error("Login error:", error.message); throw error; } }
-
-// Example Signup Function export async function signupUser(email, password) { try { const userCredential = await createUserWithEmailAndPassword(auth, email, password); console.log("Account created successfully:", userCredential.user); return userCredential.user; } catch (error) { console.error("Signup error:", error.message); throw error; } }
-
-// Example Logout Function export async function logoutUser() { try { await signOut(auth); console.log("Logged out successfully"); } catch (error) { console.error("Logout error:", error.message); throw error; } }
-
-// Auth State Observer onAuthStateChanged(auth, (user) => { if (user) { console.log("User is signed in:", user.uid); } else { console.log("User is signed out"); } });
-
-  const getStartedBtn = document.getElementById('getStartedBtn');
-
-  const loginSection = document.getElementById('loginSection');
-
-  const loginForm = document.getElementById('loginForm');
-
-  getStartedBtn.addEventListener('click', (e) => {
-
-    e.stopPropagation();
-
-    loginSection.style.display = loginSection.style.display === 'none' ? 'block' : 'none';
-
-  });
-
-  document.addEventListener('click', (e) => {
-
-    if (!loginSection.contains(e.target) && e.target !== getStartedBtn) {
-
-      loginSection.style.display = 'none';
-
-    }
-
-  });
-
-  loginForm.addEventListener('submit', (e) => {
-
-    e.preventDefault();
-
-    const email = document.getElementById('loginEmail').value;
-
-    const password = document.getElementById('loginPassword').value;
-
-    console.log('Login submitted:', email);
-
-    // Add your authentication logic here
-
-  });
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
   getAuth,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
+// आपकी असली Firebase Configuration
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCclvP4qFmepvmItMXxVrKp2WHK-E-fKFg",
+  authDomain: "ar-study-centre.firebaseapp.com",
+  projectId: "ar-study-centre",
+  storageBucket: "ar-study-centre.firebasestorage.app",
+  messagingSenderId: "20992832659",
+  appId: "1:20992832659:web:dbe8eeb7fc7f4fdf0fc966",
+  measurementId: "G-CD0NCXQFTJ"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
+// Login Function
 export async function loginUser(email, password) {
-  try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    return userCredential.user;
-  } catch (error) {
-    console.error("Login error:", error.message);
-    throw error;
-  }
+  const userCredential = await signInWithEmailAndPassword(auth, email, password);
+  return userCredential.user;
 }
 
+// Signup Function
 export async function signupUser(email, password) {
-  try {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    return userCredential.user;
-  } catch (error) {
-    console.error("Signup error:", error.message);
-    throw error;
-  }
+  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+  return userCredential.user;
 }
 
+// Logout Function
 export async function logoutUser() {
-  try {
-    await signOut(auth);
-  } catch (error) {
-    console.error("Logout error:", error.message);
-    throw error;
-  }
+  await signOut(auth);
 }
 
+// यूज़र लॉग इन है या नहीं, यह चेक करने के लिए
 onAuthStateChanged(auth, (user) => {
-  console.log(user ? `Signed in: ${user.uid}` : "Signed out");
+  if (user) {
+    console.log("Signed in:", user.email);
+  } else {
+    console.log("Signed out");
+  }
 });
 
-// Get Started बटन क्लिक पर लॉग इन सेक्शन दिखाएं
+// UI Elements
 const getStartedBtn = document.getElementById("getStartedBtn");
 const loginSection = document.getElementById("loginSection");
+const loginForm = document.getElementById("loginForm");
 
-if (getStartedBtn && loginSection) {
-  getStartedBtn.addEventListener("click", () => {
-    loginSection.style.display = "block";
-    loginSection.scrollIntoView({ behavior: "smooth" });
+// बाहर क्लिक करने पर Login बॉक्स बंद करने के लिए
+document.addEventListener("click", (e) => {
+  if (loginSection && getStartedBtn && !loginSection.contains(e.target) && e.target !== getStartedBtn) {
+    loginSection.style.display = "none";
+  }
+});
+
+// Form Submit होने पर असली Firebase Login
+if (loginForm) {
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    try {
+      const user = await loginUser(email, password);
+      alert("Login Successful! Welcome: " + user.email);
+      loginSection.style.display = "none";
+      loginForm.reset();
+    } catch (error) {
+      alert("Login Failed: " + error.message);
+    }
   });
 }
