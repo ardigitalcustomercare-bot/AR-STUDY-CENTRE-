@@ -2,12 +2,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import {
   getAuth,
   signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-// आपकी असली Firebase Configuration
 const firebaseConfig = {
   apiKey: "AIzaSyCclvP4qFmepvmItMXxVrKp2WHK-E-fKFg",
   authDomain: "ar-study-centre.firebaseapp.com",
@@ -21,45 +19,43 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-// Login Function
-export async function loginUser(email, password) {
-  const userCredential = await signInWithEmailAndPassword(auth, email, password);
-  return userCredential.user;
-}
+// UI Elements
+const getStartedBtn = document.getElementById("getStartedBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+const loginSection = document.getElementById("loginSection");
+const loginForm = document.getElementById("loginForm");
+const userStatus = document.getElementById("userStatus");
 
-// Signup Function
-export async function signupUser(email, password) {
-  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-  return userCredential.user;
-}
-
-// Logout Function
-export async function logoutUser() {
-  await signOut(auth);
-}
-
-// यूज़र लॉग इन है या नहीं, यह चेक करने के लिए
+// Auth State Observer (लॉग इन / लॉग आउट के हिसाब से UI बदलेगा)
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    console.log("Signed in:", user.email);
+    getStartedBtn.style.display = "none";
+    logoutBtn.style.display = "inline-block";
+    loginSection.style.display = "none";
+    userStatus.textContent = "Signed in as: " + user.email;
   } else {
-    console.log("Signed out");
+    getStartedBtn.style.display = "inline-block";
+    logoutBtn.style.display = "none";
+    userStatus.textContent = "";
   }
 });
 
-// UI Elements
-const getStartedBtn = document.getElementById("getStartedBtn");
-const loginSection = document.getElementById("loginSection");
-const loginForm = document.getElementById("loginForm");
+// Get Started बटन से बॉक्स खोलें / बंद करें
+if (getStartedBtn) {
+  getStartedBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    loginSection.style.display = loginSection.style.display === "none" ? "block" : "none";
+  });
+}
 
-// बाहर क्लिक करने पर Login बॉक्स बंद करने के लिए
+// बाहर क्लिक करने पर Login बॉक्स बंद करें
 document.addEventListener("click", (e) => {
   if (loginSection && getStartedBtn && !loginSection.contains(e.target) && e.target !== getStartedBtn) {
     loginSection.style.display = "none";
   }
 });
 
-// Form Submit होने पर असली Firebase Login
+// Login Form Submit
 if (loginForm) {
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -67,12 +63,22 @@ if (loginForm) {
     const password = document.getElementById("loginPassword").value;
 
     try {
-      const user = await loginUser(email, password);
-      alert("Login Successful! Welcome: " + user.email);
-      loginSection.style.display = "none";
+      await signInWithEmailAndPassword(auth, email, password);
       loginForm.reset();
     } catch (error) {
       alert("Login Failed: " + error.message);
+    }
+  });
+}
+
+// Log Out बटन
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+      alert("Logged out successfully!");
+    } catch (error) {
+      console.error("Logout error:", error);
     }
   });
 }
