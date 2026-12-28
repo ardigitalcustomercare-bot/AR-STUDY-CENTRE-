@@ -103,10 +103,13 @@ onAuthStateChanged(auth, (user) => {
   console.log(user ? `Signed in: ${user.uid}` : "Signed out");
 });
 
+// Get Started बटन क्लिक पर लॉग इन सेक्शन दिखाएं
 const getStartedBtn = document.getElementById("getStartedBtn");
-if (getStartedBtn) {
+const loginSection = document.getElementById("loginSection");
+
+if (getStartedBtn && loginSection) {
   getStartedBtn.addEventListener("click", () => {
-    console.log("Get Started clicked");
+    loginSection.style.display = "block";
+    loginSection.scrollIntoView({ behavior: "smooth" });
   });
 }
-
