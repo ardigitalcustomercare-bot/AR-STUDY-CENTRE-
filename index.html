@@ -11,13 +11,16 @@
         h1, h2 { color: #2c3e50; }
         .btn-primary { display: inline-block; background: #3498db; color: #fff; padding: 10px 20px; border: none; cursor: pointer; border-radius: 4px; margin-top: 10px; font-size: 16px; }
         .btn-primary:hover { background: #2980b9; }
+        .btn-danger { display: none; background: #e74c3c; color: #fff; padding: 10px 20px; border: none; cursor: pointer; border-radius: 4px; margin-top: 10px; font-size: 16px; }
+        .btn-danger:hover { background: #c0392b; }
         .section { margin-bottom: 30px; }
         .auth-container { position: relative; display: inline-block; }
-        .login-dropdown { position: absolute; top: 100%; left: 0; background: #fff; border: 1px solid #ccc; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 4px; z-index: 100; width: 250px; }
+        .login-dropdown { position: absolute; top: 100%; left: 0; background: #fff; border: 1px solid #ccc; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 4px; z-index: 100; width: 250px; margin-top: 5px; }
         .form-group { margin-bottom: 12px; }
         .form-group label { display: block; margin-bottom: 4px; font-size: 14px; }
         .form-group input { width: 100%; padding: 8px; box-sizing: border-box; }
         .btn-submit { background: #2c3e50; color: #fff; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; width: 100%; }
+        #userStatus { margin-top: 12px; font-weight: bold; color: #27ae60; }
     </style>
 </head>
 <body>
@@ -32,6 +35,7 @@
             
             <div class="auth-container">
                 <button id="getStartedBtn" class="btn-primary">Get Started</button>
+                <button id="logoutBtn" class="btn-danger">Log Out</button>
                 
                 <div id="loginSection" class="login-dropdown" style="display: none;">
                     <h3>Sign In</h3>
@@ -48,6 +52,7 @@
                     </form>
                 </div>
             </div>
+            <div id="userStatus"></div>
         </div>
 
         <div class="section">
@@ -60,35 +65,6 @@
         </div>
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyCclvP4qFmepvmItMXxVrKp2WHK-E-fKFg",
-            authDomain: "ar-study-centre.firebaseapp.com",
-            projectId: "ar-study-centre",
-            storageBucket: "ar-study-centre.firebasestorage.app",
-            messagingSenderId: "20992832659",
-            appId: "1:20992832659:web:dbe8eeb7fc7f4fdf0fc966",
-            measurementId: "G-CD0NCXQFTJ"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
-
-        // Get Started बटन पर क्लिक करने पर Login बॉक्स खोलने/बंद करने का कोड
-        const getStartedBtn = document.getElementById("getStartedBtn");
-        const loginSection = document.getElementById("loginSection");
-
-        getStartedBtn.addEventListener("click", () => {
-            if (loginSection.style.display === "none") {
-                loginSection.style.display = "block";
-            } else {
-                loginSection.style.display = "none";
-            }
-        });
-    </script>
     <script type="module" src="app.js"></script>
 </body>
 </html>
