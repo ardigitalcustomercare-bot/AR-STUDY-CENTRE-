@@ -389,14 +389,14 @@
       getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-    // APNA FIREBASE CONFIG YAHAN PASTE KARNA
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_AUTH_DOMAIN",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_STORAGE_BUCKET",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyCclvP4qFmepvmItMXxVrKp2WHK-E-fKFg",
+      authDomain: "ar-study-centre.firebaseapp.com",
+      projectId: "ar-study-centre",
+      storageBucket: "ar-study-centre.firebasestorage.app",
+      messagingSenderId: "20992832659",
+      appId: "1:20992832659:web:dbe8eeb7fc7f4fdf0fc966",
+      measurementId: "G-CD0NCXQFTJ"
     };
 
     const ADMIN_EMAIL = "rajankit22820@gmail.com";
@@ -483,10 +483,101 @@
         studyHub.style.display = "block";
         adminPanel.style.display = isAdmin ? "block" : "none";
 
-        // Save user record
         try {
           await setDoc(doc(db, "users", user.uid), {
             email: user.email,
             lastLogin: serverTimestamp()
-          }, { merge: true });
-        } catch (err) { c
+                  }, { merge: true });
+        } catch (err) {
+          console.log(err);
+        }
+
+        await loadNotes();
+        if (isAdmin) await loadUsers();
+      } else {
+        isAdmin = false;
+        loginBtn.style.display = "inline-block";
+        logoutBtn.style.display = "none";
+        heroButtons.style.display = "flex";
+        userStatus.textContent = "";
+        studyHub.style.display = "none";
+        adminPanel.style.display = "none";
+      }
+    });
+
+    // Folder Filter
+    window.selectFolder = (cat, el) => {
+      currentCategory = cat;
+      document.querySelectorAll(".folder-card").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderNotes();
+    };
+
+    // Load Notes
+    async function loadNotes() {
+      const snap = await getDocs(collection(db, "notes"));
+      allNotes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderNotes();
+    }
+
+    // Render Notes
+    window.renderNotes = () => {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const grid = document.getElementById("notesGrid");
+      const filtered = allNotes.filter(n => {
+        const matchCat = (currentCategory === "All" || n.category === currentCategory);
+        const matchText = (n.title || "").toLowerCase().includes(q) || (n.desc || "").toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="color:#94a3b8; font-size:14px;">Is folder mein abhi koi note nahi hai.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(n => `
+        <div class="note-card">
+          <div>
+            <span class="badge">${n.category || "General"}</span>
+            <h3>${n.title}</h3>
+            <p>${n.desc || "Study material PDF"}</p>
+          </div>
+          <div class="note-actions">
+            <a class="btn btn-primary" style="text-decoration:none; font-size:13px; flex:1; text-align:center;" href="${n.link}" target="_blank" rel="noopener">Open Note</a>
+            ${isAdmin ? `<button class="btn btn-danger" style="display:inline-block; font-size:13px;" onclick="removeNote('${n.id}')">Delete</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    };
+
+    // Publish Note (Admin)
+    window.publishNote = async () => {
+      const title = document.getElementById("noteTitle").value.trim();
+      const category = document.getElementById("noteCategory").value;
+      const link = document.getElementById("noteLink").value.trim();
+      const desc = document.getElementById("noteDesc").value.trim();
+      if (!title || !link) { alert("Title aur Link dono daalo!"); return; }
+
+      await addDoc(collection(db, "notes"), { title, category, link, desc, createdAt: serverTimestamp() });
+      document.getElementById("noteTitle").value = "";
+      document.getElementById("noteLink").value = "";
+      document.getElementById("noteDesc").value = "";
+      await loadNotes();
+    };
+
+    window.removeNote = async (id) => {
+      if (!confirm("Yeh note delete karein?")) return;
+      await deleteDoc(doc(db, "notes", id));
+      await loadNotes();
+    };
+
+    // Load Users (Admin)
+    async function loadUsers() {
+      const snap = await getDocs(collection(db, "users"));
+      const ul = document.getElementById("usersUl");
+      document.getElementById("userCount").textContent = snap.size;
+      ul.innerHTML = snap.docs.map(d => `<li>${d.data().email}</li>`).join("");
+    }
+  </script>
+</body>
+</html>
