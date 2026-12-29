@@ -1,70 +1,321 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AR STUDY CENTRE</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f4f6f9; color: #333; }
-        header { background: #2c3e50; color: #fff; padding: 20px; text-align: center; }
-        .container { max-width: 900px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        h1, h2 { color: #2c3e50; }
-        .btn-primary { display: inline-block; background: #3498db; color: #fff; padding: 10px 20px; border: none; cursor: pointer; border-radius: 4px; margin-top: 10px; font-size: 16px; }
-        .btn-primary:hover { background: #2980b9; }
-        .btn-danger { display: none; background: #e74c3c; color: #fff; padding: 10px 20px; border: none; cursor: pointer; border-radius: 4px; margin-top: 10px; font-size: 16px; }
-        .btn-danger:hover { background: #c0392b; }
-        .section { margin-bottom: 30px; }
-        .auth-container { position: relative; display: inline-block; }
-        .login-dropdown { position: absolute; top: 100%; left: 0; background: #fff; border: 1px solid #ccc; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 4px; z-index: 100; width: 250px; margin-top: 5px; }
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; margin-bottom: 4px; font-size: 14px; }
-        .form-group input { width: 100%; padding: 8px; box-sizing: border-box; }
-        .btn-submit { background: #2c3e50; color: #fff; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; width: 100%; }
-        #userStatus { margin-top: 12px; font-weight: bold; color: #27ae60; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AR STUDY CENTRE | Notes & PYQs Hub</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Navbar */
+    .navbar {
+      background: rgba(17, 24, 39, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #fff;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand p { font-size: 11px; color: var(--muted); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    #userStatus { font-size: 12px; color: var(--accent); font-weight: 600; }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: #fff; display: none; }
+    .btn-danger:hover { opacity: 0.9; }
+    .btn-success { background: var(--accent); color: #fff; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Hero */
+    .hero {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 28px 24px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .hero h2 { font-size: 26px; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 15px; max-width: 650px; }
+
+    /* Container */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 16px 50px; }
+
+    /* Controls: Search & Filters */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .search-box {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active, .chip:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Admin Panel */
+    #adminPanel {
+      display: none;
+      background: var(--surface);
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    #adminPanel h3 { color: var(--accent); margin-bottom: 12px; font-size: 16px; }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    /* Notes Grid */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .note-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+    .badge {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .note-card h4 { font-size: 16px; line-height: 1.4; }
+    .card-actions { display: flex; gap: 8px; }
+    .card-actions a {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .card-actions a:hover { background: var(--primary-hover); }
+    .btn-del {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 8px;
+      padding: 0 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* Login Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .modal h3 { margin-bottom: 16px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    .empty-msg { color: var(--muted); text-align: center; padding: 30px; grid-column: 1 / -1; }
+  </style>
 </head>
 <body>
-    <header>
-        <h1>AR STUDY CENTRE</h1>
-        <p>Your Ultimate Learning & Resource Hub</p>
-    </header>
-    <div class="container">
-        <div class="section">
-            <h2>Welcome to AR Study Centre</h2>
-            <p>Access notes, PYQs, and educational materials seamlessly. Powered by Firebase Authentication and Firestore Database.</p>
-            
-            <div class="auth-container">
-                <button id="getStartedBtn" class="btn-primary">Get Started</button>
-                <button id="logoutBtn" class="btn-danger">Log Out</button>
-                
-                <div id="loginSection" class="login-dropdown" style="display: none;">
-                    <h3>Sign In</h3>
-                    <form id="loginForm">
-                        <div class="form-group">
-                            <label for="loginEmail">Email</label>
-                            <input type="email" id="loginEmail" required placeholder="Enter your email">
-                        </div>
-                        <div class="form-group">
-                            <label for="loginPassword">Password</label>
-                            <input type="password" id="loginPassword" required placeholder="Enter your password">
-                        </div>
-                        <button type="submit" class="btn-submit">Submit</button>
-                    </form>
-                </div>
-            </div>
-            <div id="userStatus"></div>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-badge">AR</div>
+        <div>
+          <h1>AR STUDY CENTRE</h1>
+          <p>Notes & PYQs Learning Hub</p>
         </div>
-
-        <div class="section">
-            <h2>Features</h2>
-            <ul>
-                <li>Secure Login & Signup (Firebase Auth)</li>
-                <li>Notes & Previous Year Questions (PYQs) Browser</li>
-                <li>Admin Panel for Publishing & Managing Content</li>
-            </ul>
-        </div>
+      </div>
+      <div class="nav-actions">
+        <span id="userStatus"></span>
+        <button id="getStartedBtn" class="btn btn-primary">Get Started</button>
+        <button id="logoutBtn" class="btn btn-danger">Log Out</button>
+      </div>
     </div>
+  </nav>
 
-    <script type="module" src="app.js"></script>
+  <div class="container">
+    <section class="hero">
+      <h2>Welcome to AR Study Centre 🚀</h2>
+      <p>BCA Notes, Previous Year Questions (PYQs), aur Important PDFs ek hi jagah par. Search karo, subject select karo aur seedha padho.</p>
+    </section>
+
+    <!-- Admin Panel (Sirf admin email login hone par dikhega) -->
+    <section id="adminPanel">
+      <h3>⚡ Admin Panel — Add New Note / PYQ</h3>
+      <form id="addNoteForm">
+        <div class="admin-grid">
+          <input type="text" id="noteTitle" class="input" placeholder="Title (e.g. BCS-111 Unit 1 Notes)" required />
+          <select id="noteSubject" class="input" required>
+            <option value="BCS-111">BCS-111</option>
+            <option value="BCS-012">BCS-012</option>
+            <option value="BEVAE-181">BEVAE-181</option>
+            <option value="BEGLA-136">BEGLA-136</option>
+            <option value="BCSL-013">BCSL-013</option>
+            <option value="PYQs">PYQs</option>
+          </select>
+          <input type="url" id="noteLink" class="input" placeholder="Google Drive / PDF Link" required />
+        </div>
+        <button type="submit" class="btn btn-success">+ Publish Note</button>
+      </form>
+    </section>
+
+    <!-- Search & Filter -->
+    <section class="controls">
+      <input type="text" id="searchInput" class="search-box" placeholder="Search notes, subjects or PYQs..." />
+      <div class="chips" id="filterChips">
+        <button class="chip active" data-subject="All">All</button>
+        <button class="chip" data-subject="BCS-111">BCS-111</button>
+        <button class="chip" data-subject="BCS-012">BCS-012</button>
+        <button class="chip" data-subject="BEVAE-181">BEVAE-181</button>
+        <button class="chip" data-subject="BEGLA-136">BEGLA-136</button>
+        <button class="chip" data-subject="BCSL-013">BCSL-013</button>
+        <button class="chip" data-subject="PYQs">PYQs</button>
+      </div>
+    </section>
+
+    <!-- Notes Cards Grid -->
+    <section class="notes-grid" id="notesContainer">
+      <p class="empty-msg">Notes load ho rahe hain...</p>
+    </section>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Sign In to AR Study Centre</h3>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" class="input" required placeholder="Enter your email" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="input" required placeholder="Enter your password" />
+        </div>
+        <div style="display:flex; gap:8px; margin-top:16px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;">Sign In</button>
+          <button type="button" id="closeModalBtn" class="btn btn-outline">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
