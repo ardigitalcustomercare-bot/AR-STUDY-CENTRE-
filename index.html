@@ -20,35 +20,20 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
 
-    /* Book Flip Loading Overlay */
+    /* Book Flip Loading Screen */
     #bookLoader {
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 17, 32, 0.96);
-      z-index: 999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      transition: opacity 0.3s ease;
+      position: fixed; inset: 0; background: rgba(11, 17, 32, 0.96);
+      z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; transition: opacity 0.3s ease;
     }
-    .book {
-      width: 68px;
-      height: 50px;
-      position: relative;
-      perspective: 200px;
-    }
+    .book { width: 68px; height: 50px; position: relative; perspective: 200px; }
     .book-page {
-      width: 34px;
-      height: 50px;
+      width: 34px; height: 50px;
       background: linear-gradient(135deg, #3b82f6, #6366f1);
       border: 2px solid #93c5fd;
       border-radius: 2px 6px 6px 2px;
-      position: absolute;
-      right: 0;
+      position: absolute; right: 0;
       transform-origin: left center;
       animation: flipPage 1.4s infinite ease-in-out;
     }
@@ -60,11 +45,9 @@
       100% { transform: rotateY(-180deg); opacity: 0; }
     }
     .book-base {
-      width: 68px;
-      height: 50px;
+      width: 68px; height: 50px;
       border: 2px solid #475569;
-      border-radius: 4px;
-      background: #1e293b;
+      border-radius: 4px; background: #1e293b;
     }
 
     /* Navbar */
@@ -72,231 +55,175 @@
       background: rgba(17, 24, 39, 0.95);
       border-bottom: 1px solid var(--border);
       padding: 14px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      position: sticky; top: 0; z-index: 50;
       backdrop-filter: blur(8px);
     }
     .nav-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      max-width: 1100px; margin: 0 auto;
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
-      background: linear-gradient(135deg, #3b82f6, #6366f1);
-      color: #fff;
-      font-weight: 800;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 16px;
-    }
-    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand-logo { width: 40px; height: 40px; flex-shrink: 0; }
+    .brand h1 { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: 0.4px; }
     .brand p { font-size: 11px; color: var(--muted); }
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     #userStatus { font-size: 12px; color: var(--accent); font-weight: 600; }
 
     /* Buttons */
     .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 9px 16px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
+      border: none; border-radius: 8px;
+      padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-danger { background: var(--danger); color: #fff; display: none; }
     .btn-success { background: var(--accent); color: #fff; }
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-google {
-      width: 100%;
-      background: #fff;
-      color: #111827;
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.06); }
+    .btn-google { width: 100%; background: #fff; color: #111827; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 
     /* Layout */
-    .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px 50px; }
+    .container { max-width: 1100px; width: 100%; margin: 0 auto; padding: 24px 16px 50px; flex: 1; }
     .hero {
       padding: 32px 24px;
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 24px;
+      border: 1px solid var(--border); border-radius: 16px; margin-bottom: 24px;
     }
     .hero h2 { font-size: 26px; margin-bottom: 8px; }
-    .hero p { color: var(--muted); font-size: 15px; max-width: 650px; margin-bottom: 16px; }
+    .hero p { color: var(--muted); font-size: 15px; max-width: 680px; margin-bottom: 18px; line-height: 1.5; }
 
-    /* Public Preview Section */
-    .preview-grid {
+    /* Interactive Folder Cards */
+    .section-title { font-size: 18px; font-weight: 700; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+    .folder-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
-      margin-top: 16px;
-    }
-    .preview-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-    }
-    .preview-card h3 { font-size: 16px; color: #60a5fa; margin-bottom: 6px; }
-    .preview-card p { font-size: 13px; color: var(--muted); }
-
-    /* Controls */
-    .controls { display: flex; flex-direction: column; gap: 14px; margin: 20px 0; }
-    .search-box {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-    }
-    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .chip.active, .chip:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    /* Admin Panel */
-    #adminPanel {
-      display: none;
-      background: var(--surface);
-      border: 1px dashed var(--accent);
-      border-radius: 14px;
-      padding: 20px;
       margin-bottom: 24px;
     }
-    #adminPanel h3 { color: var(--accent); margin-bottom: 12px; font-size: 16px; }
-    .admin-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+    .folder-card {
       background: var(--card);
-      color: var(--text);
-      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-    .users-list {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--muted);
+    .folder-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .folder-card.active {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, rgba(59,130,246,0.18), var(--card));
+    }
+    .folder-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+    .fi-all { background: rgba(148,163,184,0.18); }
+    .fi-bca { background: rgba(59,130,246,0.2); }
+    .fi-12 { background: rgba(16,185,129,0.2); }
+    .fi-11 { background: rgba(245,158,11,0.2); }
+    .fi-pyq { background: rgba(168,85,247,0.2); }
+    .folder-info h3 { font-size: 16px; margin-bottom: 2px; }
+    .folder-info span { font-size: 12px; color: var(--muted); }
+
+    /* Search Bar */
+    .search-bar {
+      width: 100%; padding: 12px 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); font-size: 14px; margin-bottom: 18px;
     }
 
     /* Notes Grid */
     .notes-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 16px;
     }
     .note-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
     .badge {
-      display: inline-block;
-      background: rgba(59, 130, 246, 0.18);
-      color: #60a5fa;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      margin-bottom: 8px;
+      display: inline-block; font-size: 11px; font-weight: 600;
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(59,130,246,0.2); color: #93c5fd; margin-bottom: 8px;
     }
-    .card-actions { display: flex; gap: 8px; }
-    .card-actions a {
-      flex: 1;
-      text-align: center;
-      text-decoration: none;
-      background: var(--primary);
-      color: #fff;
-      padding: 9px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
+    .note-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .note-card p { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .note-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+    /* Admin Panel */
+    .admin-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; margin-bottom: 24px; display: none;
     }
-    .btn-del {
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      border-radius: 8px;
-      padding: 0 12px;
-      cursor: pointer;
+    .admin-box h3 { margin-bottom: 14px; font-size: 18px; color: #93c5fd; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px;
     }
+    .input {
+      width: 100%; padding: 10px 12px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 14px;
+    }
+    .users-list {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--muted);
+    }
+    .users-list ul { list-style: none; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .users-list li { background: var(--card); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; color: var(--text); }
 
     /* Auth Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+    #authModal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
     }
-    .modal {
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; width: 100%; max-width: 390px;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1; padding: 8px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .modal-box .input { margin-bottom: 10px; }
+    .auth-msg { font-size: 12px; color: #fca5a5; margin-top: 8px; min-height: 16px; }
+
+    /* Footer / Contact Us */
+    .footer {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-      width: 100%;
-      max-width: 380px;
+      border-top: 1px solid var(--border);
+      padding: 26px 20px;
+      margin-top: auto;
     }
-    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .auth-tab {
-      flex: 1;
-      padding: 8px;
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
+    .footer-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
     }
-    .auth-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
-    .empty-msg { color: var(--muted); text-align: center; padding: 30px; grid-column: 1 / -1; }
+    .contact-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .contact-btn {
+      text-decoration: none; font-size: 13px; font-weight: 600;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      color: var(--text); background: var(--card); transition: 0.2s;
+    }
+    .contact-btn:hover { border-color: var(--primary); background: rgba(59,130,246,0.15); }
+    .footer-copy { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <!-- Book Flip Loading Screen -->
+
+  <!-- Book Flip Loader -->
   <div id="bookLoader">
     <div class="book">
       <div class="book-base"></div>
@@ -304,113 +231,262 @@
       <div class="book-page"></div>
       <div class="book-page"></div>
     </div>
-    <p style="color:#94a3b8; font-size:14px; font-weight:600;">AR Study Centre load ho raha hai...</p>
+    <p style="font-size:14px; color:#94a3b8;">Loading AR STUDY CENTRE...</p>
   </div>
 
+  <!-- Navbar -->
   <nav class="navbar">
     <div class="nav-inner">
       <div class="brand">
-        <div class="brand-badge">AR</div>
+        <!-- Custom SVG Logo (Book + Graduation Cap) -->
+        <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="14" fill="url(#logoGrad)"/>
+          <path d="M12 24L32 14L52 24L32 34L12 24Z" fill="#FFFFFF"/>
+          <path d="M20 30V42C20 42 25 47 32 47C39 47 44 42 44 42V30L32 36L20 30Z" fill="#DBEAFE"/>
+          <path d="M50 25V39" stroke="#FCD34D" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="50" cy="40" r="2.5" fill="#FCD34D"/>
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#3B82F6"/>
+              <stop offset="1" stop-color="#6366F1"/>
+            </linearGradient>
+          </defs>
+        </svg>
         <div>
           <h1>AR STUDY CENTRE</h1>
-          <p>Notes & PYQs Learning Hub</p>
+          <p>Notes • PYQs • Smart Learning</p>
         </div>
       </div>
       <div class="nav-actions">
         <span id="userStatus"></span>
-        <button id="getStartedBtn" class="btn btn-primary">Get Started</button>
-        <button id="logoutBtn" class="btn btn-danger">Log Out</button>
+        <button id="loginBtn" class="btn btn-primary" onclick="openAuthModal('signin')">Sign In</button>
+        <button id="logoutBtn" class="btn btn-danger" onclick="logoutUser()">Logout</button>
       </div>
     </div>
   </nav>
 
-  <div class="container">
+  <!-- Main Content -->
+  <main class="container">
     <section class="hero">
-      <h2>Welcome to AR Study Centre 🚀</h2>
-      <p>BCA Notes, Previous Year Questions (PYQs), aur Important PDFs ek hi jagah par.</p>
-      <button id="heroStartBtn" class="btn btn-primary">Get Started — Sign In / Sign Up</button>
-    </section>
-
-    <!-- Public View (Sign in se pehle sirf yeh dikhega) -->
-    <section id="publicShowcase">
-      <h3 style="margin-bottom:10px;">📚 Available Study Materials</h3>
-      <p style="color:var(--muted); font-size:14px;">Notes aur PYQs open karne ke liye upar <b>Get Started</b> se Sign In ya Sign Up karein.</p>
-      <div class="preview-grid">
-        <div class="preview-card"><h3>BCS-111</h3><p>Computer Basics & PC Software Notes</p></div>
-        <div class="preview-card"><h3>BCS-012</h3><p>Basic Mathematics & Solved PYQs</p></div>
-        <div class="preview-card"><h3>BEVAE-181</h3><p>Environmental Studies Notes</p></div>
-        <div class="preview-card"><h3>BEGLA-136</h3><p>English at the Workplace</p></div>
-        <div class="preview-card"><h3>BCSL-013</h3><p>Lab Manuals & Practical Files</p></div>
-        <div class="preview-card"><h3>PYQs Hub</h3><p>Previous Year Question Papers</p></div>
+      <h2>Welcome to AR STUDY CENTRE</h2>
+      <p>Your one-stop digital library for clean, organized study notes, important questions, and previous year papers for BCA, Class 12, and Class 11 students.</p>
+      <div id="heroButtons" style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="openAuthModal('signup')">Get Started</button>
+        <button class="btn btn-outline" onclick="openAuthModal('signin')">Sign In</button>
       </div>
     </section>
 
-    <!-- Protected App Section (Login ke baad dikhega) -->
-    <div id="protectedSection" style="display:none;">
-      <section id="adminPanel">
-        <h3>⚡ Admin Panel — Add New Note / PYQ</h3>
-        <form id="addNoteForm">
-          <div class="admin-grid">
-            <input type="text" id="noteTitle" class="input" placeholder="Title (e.g. BCS-111 Unit 1 Notes)" required />
-            <select id="noteSubject" class="input" required>
-              <option value="BCS-111">BCS-111</option>
-              <option value="BCS-012">BCS-012</option>
-              <option value="BEVAE-181">BEVAE-181</option>
-              <option value="BEGLA-136">BEGLA-136</option>
-              <option value="BCSL-013">BCSL-013</option>
-              <option value="PYQs">PYQs</option>
-            </select>
-            <input type="url" id="noteLink" class="input" placeholder="Google Drive / PDF Link" required />
+    <!-- Admin Panel (Visible only to Admin) -->
+    <section id="adminPanel" class="admin-box">
+      <h3>Admin Panel — Publish New Note</h3>
+      <div class="form-grid">
+        <input id="noteTitle" class="input" type="text" placeholder="Note Title (e.g. BCS-012 Maths Notes)" />
+        <select id="noteCategory" class="input">
+          <option value="BCA">BCA</option>
+          <option value="Class 12">Class 12</option>
+          <option value="Class 11">Class 11</option>
+          <option value="PYQs">PYQs</option>
+        </select>
+        <input id="noteLink" class="input" type="url" placeholder="Google Drive / PDF Link" />
+      </div>
+      <input id="noteDesc" class="input" type="text" placeholder="Short description (optional)" style="margin-bottom:12px;" />
+      <button class="btn btn-success" onclick="publishNote()">+ Publish Note</button>
+
+      <div class="users-list">
+        <strong>Registered Users (<span id="userCount">0</span>):</strong>
+        <ul id="usersUl"></ul>
+      </div>
+    </section>
+
+    <!-- Protected Study Hub -->
+    <section id="studyHub" style="display:none;">
+      <div class="section-title">📂 Study Material Folders</div>
+      <div class="folder-grid">
+        <div class="folder-card active" data-cat="All" onclick="selectFolder('All', this)">
+          <div class="folder-icon fi-all">📚</div>
+          <div class="folder-info">
+            <h3>All Materials</h3>
+            <span>View everything</span>
           </div>
-          <button type="submit" class="btn btn-success">+ Publish Note</button>
-        </form>
-        <div class="users-list" id="usersList">
-          <strong>Registered Users:</strong> Loading...
         </div>
-      </section>
-
-      <section class="controls">
-        <input type="text" id="searchInput" class="search-box" placeholder="Search notes, subjects or PYQs..." />
-        <div class="chips" id="filterChips">
-          <button class="chip active" data-subject="All">All</button>
-          <button class="chip" data-subject="BCS-111">BCS-111</button>
-          <button class="chip" data-subject="BCS-012">BCS-012</button>
-          <button class="chip" data-subject="BEVAE-181">BEVAE-181</button>
-          <button class="chip" data-subject="BEGLA-136">BEGLA-136</button>
-          <button class="chip" data-subject="BCSL-013">BCSL-013</button>
-          <button class="chip" data-subject="PYQs">PYQs</button>
+        <div class="folder-card" data-cat="BCA" onclick="selectFolder('BCA', this)">
+          <div class="folder-icon fi-bca">💻</div>
+          <div class="folder-info">
+            <h3>BCA Notes</h3>
+            <span>Semester-wise PDFs</span>
+          </div>
         </div>
-      </section>
-
-      <section class="notes-grid" id="notesContainer">
-        <p class="empty-msg">Notes load ho rahe hain...</p>
-      </section>
-    </div>
-  </div>
-
-  <!-- Auth Modal (Sign In / Sign Up + Google) -->
-  <div id="loginModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="auth-tabs">
-        <button id="tabSignIn" class="auth-tab active">Sign In</button>
-        <button id="tabSignUp" class="auth-tab">Sign Up</button>
+        <div class="folder-card" data-cat="Class 12" onclick="selectFolder('Class 12', this)">
+          <div class="folder-icon fi-12">🎓</div>
+          <div class="folder-info">
+            <h3>Class 12</h3>
+            <span>Board Notes & Sets</span>
+          </div>
+        </div>
+        <div class="folder-card" data-cat="Class 11" onclick="selectFolder('Class 11', this)">
+          <div class="folder-icon fi-11">🎒</div>
+          <div class="folder-info">
+            <h3>Class 11</h3>
+            <span>Foundation Notes</span>
+          </div>
+        </div>
+        <div class="folder-card" data-cat="PYQs" onclick="selectFolder('PYQs', this)">
+          <div class="folder-icon fi-pyq">📝</div>
+          <div class="folder-info">
+            <h3>PYQs</h3>
+            <span>Previous Year Papers</span>
+          </div>
+        </div>
       </div>
-      <form id="authForm">
-        <div class="form-group">
-          <label for="authEmail">Email</label>
-          <input type="email" id="authEmail" class="input" required placeholder="Enter your email" />
-        </div>
-        <div class="form-group">
-          <label for="authPassword">Password</label>
-          <input type="password" id="authPassword" class="input" required placeholder="Min 6 characters" />
-        </div>
-        <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width:100%; margin-top:8px;">Sign In</button>
-      </form>
-      <button type="button" id="googleSignInBtn" class="btn btn-google">Continue with Google</button>
-      <button type="button" id="closeModalBtn" class="btn btn-outline" style="width:100%; margin-top:10px;">Cancel</button>
+
+      <input id="searchInput" class="search-bar" type="text" placeholder="Search notes by title or topic..." oninput="renderNotes()" />
+      <div id="notesGrid" class="notes-grid"></div>
+    </section>
+  </main>
+
+  <!-- Contact Us Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <h4 style="margin-bottom:4px;">Contact Us</h4>
+        <p class="footer-copy">Need notes or help? Reach out directly:</p>
+      </div>
+      <div class="contact-links">
+        <a class="contact-btn" href="mailto:rajankit22820@gmail.com">📧 Email</a>
+        <a class="contact-btn" href="https://wa.me/91XXXXXXXXXX" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a class="contact-btn" href="https://www.facebook.com/" target="_blank" rel="noopener">📘 Facebook</a>
+      </div>
+      <p class="footer-copy">© 2026 AR STUDY CENTRE</p>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div id="authModal">
+    <div class="modal-box">
+      <div class="tabs">
+        <button id="tabSignIn" class="tab-btn active" onclick="switchAuthTab('signin')">Sign In</button>
+        <button id="tabSignUp" class="tab-btn" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+      <input id="authEmail" class="input" type="email" placeholder="Email Address" />
+      <input id="authPassword" class="input" type="password" placeholder="Password" />
+      <button id="authSubmitBtn" class="btn btn-primary" style="width:100%;" onclick="handleEmailAuth()">Sign In</button>
+      <button class="btn btn-google" onclick="handleGoogleAuth()">
+        <span>Continue with Google</span>
+      </button>
+      <button class="btn btn-outline" style="width:100%; margin-top:8px;" onclick="closeAuthModal()">Cancel</button>
+      <p id="authMsg" class="auth-msg"></p>
     </div>
   </div>
 
-  <script type="module" src="app.js"></script>
-</body>
-</html>
+  <!-- Firebase App & Services (v10 Modular CDN) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // APNA FIREBASE CONFIG YAHAN PASTE KARNA
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const ADMIN_EMAIL = "rajankit22820@gmail.com";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    let allNotes = [];
+    let currentCategory = "All";
+    let authMode = "signin";
+    let isAdmin = false;
+
+    // Loader Hide
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const loader = document.getElementById("bookLoader");
+        loader.style.opacity = "0";
+        setTimeout(() => loader.style.display = "none", 300);
+      }, 600);
+    });
+
+    // Modal Controls
+    window.openAuthModal = (mode) => {
+      switchAuthTab(mode);
+      document.getElementById("authModal").style.display = "flex";
+    };
+    window.closeAuthModal = () => {
+      document.getElementById("authModal").style.display = "none";
+      document.getElementById("authMsg").textContent = "";
+    };
+    window.switchAuthTab = (mode) => {
+      authMode = mode;
+      document.getElementById("tabSignIn").classList.toggle("active", mode === "signin");
+      document.getElementById("tabSignUp").classList.toggle("active", mode === "signup");
+      document.getElementById("authSubmitBtn").textContent = mode === "signin" ? "Sign In" : "Create Account";
+      document.getElementById("authMsg").textContent = "";
+    };
+
+    window.handleEmailAuth = async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value.trim();
+      const msg = document.getElementById("authMsg");
+      if (!email || !pass) { msg.textContent = "Email aur password dono bharo."; return; }
+      try {
+        if (authMode === "signin") {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } else {
+          await createUserWithEmailAndPassword(auth, email, pass);
+        }
+        closeAuthModal();
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+    };
+
+    window.handleGoogleAuth = async () => {
+      try {
+        await signInWithPopup(auth, googleProvider);
+        closeAuthModal();
+      } catch (e) {
+        document.getElementById("authMsg").textContent = e.message;
+      }
+    };
+
+    window.logoutUser = () => signOut(auth);
+
+    // Auth Listener
+    onAuthStateChanged(auth, async (user) => {
+      const loginBtn = document.getElementById("loginBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const heroButtons = document.getElementById("heroButtons");
+      const userStatus = document.getElementById("userStatus");
+      const studyHub = document.getElementById("studyHub");
+      const adminPanel = document.getElementById("adminPanel");
+
+      if (user) {
+        isAdmin = (user.email === ADMIN_EMAIL);
+        loginBtn.style.display = "none";
+        logoutBtn.style.display = "inline-block";
+        heroButtons.style.display = "none";
+        userStatus.textContent = isAdmin ? "Admin: " + user.email : user.email;
+        studyHub.style.display = "block";
+        adminPanel.style.display = isAdmin ? "block" : "none";
+
+        // Save user record
+        try {
+          await setDoc(doc(db, "users", user.uid), {
+            email: user.email,
+            lastLogin: serverTimestamp()
+          }, { merge: true });
+        } catch (err) { c
