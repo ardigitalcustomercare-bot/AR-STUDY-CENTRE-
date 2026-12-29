@@ -2,6 +2,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 import {
   getAuth,
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -9,6 +12,7 @@ import {
   getFirestore,
   collection,
   addDoc,
+  setDoc,
   deleteDoc,
   doc,
   onSnapshot,
@@ -32,36 +36,78 @@ const ADMIN_EMAIL = "rajankit22820@gmail.com";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const googleProvider = new GoogleAuthProvider();
 
 // UI Elements
+const bookLoader = document.getElementById("bookLoader");
 const getStartedBtn = document.getElementById("getStartedBtn");
+const heroStartBtn = document.getElementById("heroStartBtn");
 const logoutBtn = document.getElementById("logoutBtn");
 const loginModal = document.getElementById("loginModal");
 const closeModalBtn = document.getElementById("closeModalBtn");
-const loginForm = document.getElementById("loginForm");
+const tabSignIn = document.getElementById("tabSignIn");
+const tabSignUp = document.getElementById("tabSignUp");
+const authForm = document.getElementById("authForm");
+const authSubmitBtn = document.getElementById("authSubmitBtn");
+const googleSignInBtn = document.getElementById("googleSignInBtn");
 const userStatus = document.getElementById("userStatus");
+const publicShowcase = document.getElementById("publicShowcase");
+const protectedSection = document.getElementById("protectedSection");
 const adminPanel = document.getElementById("adminPanel");
 const addNoteForm = document.getElementById("addNoteForm");
 const notesContainer = document.getElementById("notesContainer");
 const searchInput = document.getElementById("searchInput");
 const filterChips = document.getElementById("filterChips");
+const usersList = document.getElementById("usersList");
 
 let allNotes = [];
 let activeSubject = "All";
 let isAdmin = false;
+let isSignUpMode = false;
+
+const showLoader = (show) => {
+  bookLoader.style.display = show ? "flex" : "none";
+};
+
+// Save / Update User in Firestore 'users' collection
+async function saveUserRecord(user) {
+  try {
+    await setDoc(
+      doc(db, "users", user.uid),
+      {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName || "Student",
+        lastLogin: serverTimestamp()
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    console.error("User save error:", err);
+  }
+}
 
 // Auth State Observer
 onAuthStateChanged(auth, (user) => {
+  showLoader(false);
   if (user) {
     getStartedBtn.style.display = "none";
+    heroStartBtn.style.display = "none";
     logoutBtn.style.display = "inline-block";
     loginModal.style.display = "none";
+    publicShowcase.style.display = "none";
+    protectedSection.style.display = "block";
     userStatus.textContent = user.email;
     isAdmin = user.email === ADMIN_EMAIL;
     adminPanel.style.display = isAdmin ? "block" : "none";
+    saveUserRecord(user);
+    if (isAdmin) loadUsers();
   } else {
     getStartedBtn.style.display = "inline-block";
+    heroStartBtn.style.display = "inline-block";
     logoutBtn.style.display = "none";
+    publicShowcase.style.display = "block";
+    protectedSection.style.display = "none";
     userStatus.textContent = "";
     isAdmin = false;
     adminPanel.style.display = "none";
@@ -70,51 +116,78 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // Modal Controls
-getStartedBtn.addEventListener("click", () => (loginModal.style.display = "flex"));
+[getStartedBtn, heroStartBtn].forEach((btn) =>
+  btn.addEventListener("click", () => (loginModal.style.display = "flex"))
+);
 closeModalBtn.addEventListener("click", () => (loginModal.style.display = "none"));
 loginModal.addEventListener("click", (e) => {
   if (e.target === loginModal) loginModal.style.display = "none";
 });
 
-// Login Submit
-loginForm.addEventListener("submit", async (e) => {
+tabSignIn.addEventListener("click", () => {
+  isSignUpMode = false;
+  tabSignIn.classList.add("active");
+  tabSignUp.classList.remove("active");
+  authSubmitBtn.textContent = "Sign In";
+});
+tabSignUp.addEventListener("click", () => {
+  isSignUpMode = true;
+  tabSignUp.classList.add("active");
+  tabSignIn.classList.remove("active");
+  authSubmitBtn.textContent = "Create Account";
+});
+
+// Email Sign In / Sign Up
+authForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  showLoader(true);
   try {
-    await signInWithEmailAndPassword(auth, email, password);
-    loginForm.reset();
+    if (isSignUpMode) {
+      await createUserWithEmailAndPassword(auth, email, password);
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+    authForm.reset();
   } catch (err) {
-    alert("Login Failed: " + err.message);
+    showLoader(false);
+    alert("Error: " + err.message);
+  }
+});
+
+// Google Sign In
+googleSignInBtn.addEventListener("click", async () => {
+  showLoader(true);
+  try {
+    await signInWithPopup(auth, googleProvider);
+  } catch (err) {
+    showLoader(false);
+    alert("Google Sign-In Error: " + err.message);
   }
 });
 
 // Logout
 logoutBtn.addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-  } catch (err) {
-    console.error("Logout error:", err);
-  }
+  showLoader(true);
+  await signOut(auth);
 });
 
-// Firestore Real-time Listener
+// Load Users for Admin
+function loadUsers() {
+  onSnapshot(collection(db, "users"), (snap) => {
+    const emails = snap.docs.map((d) => d.data().email).filter(Boolean);
+    usersList.innerHTML = `<strong>Registered Users (${emails.length}):</strong> ${emails.join(", ") || "None"}`;
+  });
+}
+
+// Firestore Notes Listener
 const notesRef = collection(db, "notes");
-const q = query(notesRef, orderBy("createdAt", "desc"));
+onSnapshot(query(notesRef, orderBy("createdAt", "desc")), (snapshot) => {
+  allNotes = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+  renderNotes();
+});
 
-onSnapshot(
-  q,
-  (snapshot) => {
-    allNotes = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-    renderNotes();
-  },
-  (err) => {
-    console.error("Firestore error:", err);
-    notesContainer.innerHTML = `<p class="empty-msg">Firestore load nahi hua. Firebase rules check karo.</p>`;
-  }
-);
-
-// Render Notes
 function renderNotes() {
   const searchTerm = searchInput.value.trim().toLowerCase();
   const filtered = allNotes.filter((n) => {
@@ -126,7 +199,7 @@ function renderNotes() {
   });
 
   if (filtered.length === 0) {
-    notesContainer.innerHTML = `<p class="empty-msg">Abhi koi notes nahi mile. Admin Panel se pehla note add karo!</p>`;
+    notesContainer.innerHTML = `<p class="empty-msg">Abhi koi notes nahi mile.</p>`;
     return;
   }
 
@@ -147,7 +220,6 @@ function renderNotes() {
     )
     .join("");
 
-  // Delete button listener (sirf admin ke liye)
   document.querySelectorAll(".btn-del").forEach((btn) => {
     btn.addEventListener("click", async () => {
       if (confirm("Ye note delete karna hai?")) {
@@ -157,28 +229,25 @@ function renderNotes() {
   });
 }
 
-// Add Note (Admin Panel)
+// Add Note (Admin)
 addNoteForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const title = document.getElementById("noteTitle").value.trim();
   const subject = document.getElementById("noteSubject").value;
   const link = document.getElementById("noteLink").value.trim();
-
+  showLoader(true);
   try {
-    await addDoc(notesRef, {
-      title,
-      subject,
-      link,
-      createdAt: serverTimestamp()
-    });
+    await addDoc(notesRef, { title, subject, link, createdAt: serverTimestamp() });
     addNoteForm.reset();
+    showLoader(false);
     alert("Note publish ho gaya!");
   } catch (err) {
+    showLoader(false);
     alert("Error: " + err.message);
   }
 });
 
-// Search & Filter Events
+// Search & Filter
 searchInput.addEventListener("input", renderNotes);
 filterChips.addEventListener("click", (e) => {
   if (!e.target.classList.contains("chip")) return;
