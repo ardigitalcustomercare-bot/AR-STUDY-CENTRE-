@@ -518,12 +518,19 @@
         grid.innerHTML = `<p style='color:#fca5a5;'>Error loading notes: ${e.message}</p>`;
       }
     }
-    window.selectFolder = (cat, el) => {
+        window.selectFolder = (cat, el) => {
       currentCategory = cat;
       document.querySelectorAll(".folder-card").forEach(c => c.classList.remove("active"));
       el.classList.add("active");
       renderNotes();
+
+      // नोट्स सेक्शन पर स्क्रॉल करें
+      const notesSection = document.getElementById("studyHub");
+      if (notesSection) {
+        notesSection.scrollIntoView({ behavior: 'smooth' });
+      }
     };
+    
 
     window.renderNotes = () => {
       const grid = document.getElementById("notesGrid");
