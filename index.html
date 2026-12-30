@@ -597,6 +597,16 @@
       document.getElementById("userCount").textContent = snap.size;
       ul.innerHTML = snap.docs.map(d => `<li>${d.data().email}</li>`).join("");
     }
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then((reg) => console.log('Service Worker registered:', reg.scope))
+        .catch((err) => console.log('SW registration failed:', err));
+    });
+  }
+</script>
+  
   </script>
 </body>
 </html>
