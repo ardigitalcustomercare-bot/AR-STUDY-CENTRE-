@@ -505,13 +505,19 @@
       }
     });
 
-    // Folder Filter
+        // Folder Filter with Auto-Scroll
     window.selectFolder = (cat, el) => {
       currentCategory = cat;
       document.querySelectorAll(".folder-card").forEach(c => c.classList.remove("active"));
       el.classList.add("active");
       renderNotes();
+      
+      const notesSection = document.getElementById("notesGrid");
+      if (notesSection) {
+        notesSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     };
+    
 
     // Load Notes
     async function loadNotes() {
