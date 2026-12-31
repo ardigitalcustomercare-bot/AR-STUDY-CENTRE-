@@ -256,3 +256,42 @@ filterChips.addEventListener("click", (e) => {
   activeSubject = e.target.dataset.subject;
   renderNotes();
 });
+// डिफ़ॉल्ट कैटेगरी और localStorage से सेव की हुई कैटेगरी लोड करना
+const defaultCategories = ['BCA', 'Class 12', 'Class 11', 'PYQ'];
+let categories = JSON.parse(localStorage.getItem('ar_categories')) || defaultCategories;
+
+const categorySelect = document.getElementById('categorySelect'); // अपनी select ID यहाँ बदलें
+const newCategoryInput = document.getElementById('newCategoryInput');
+const addCategoryBtn = document.getElementById('addCategoryBtn');
+
+// ड्रॉपडाउन अपडेट करने का फ़ंक्शन
+function updateCategoryDropdown() {
+  if (!categorySelect) return;
+  categorySelect.innerHTML = '';
+  categories.forEach(cat => {
+    const option = document.createElement('option');
+    option.value = cat;
+    option.textContent = cat;
+    categorySelect.appendChild(option);
+  });
+}
+
+// नई कैटेगरी जोड़ने और सेव करने का बटन लॉजिक
+if (addCategoryBtn) {
+  addCategoryBtn.addEventListener('click', () => {
+    const name = newCategoryInput.value.trim();
+    if (name && !categories.includes(name)) {
+      categories.push(name);
+      localStorage.setItem('ar_categories', JSON.stringify(categories));
+      updateCategoryDropdown();
+      newCategoryInput.value = '';
+      alert(`${name} कैटेगरी जुड़ गई है!`);
+    } else if (categories.includes(name)) {
+      alert('यह कैटेगरी पहले से मौजूद है।');
+    }
+  });
+}
+
+// पेज लोड होने पर ड्रॉपडाउन दिखाना
+updateCategoryDropdown();
+
