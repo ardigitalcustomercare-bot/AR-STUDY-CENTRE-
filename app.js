@@ -272,7 +272,7 @@ function updateCategoryDropdown() {
     const option = document.createElement('option');
     option.value = cat;
     option.textContent = cat;
-    noteCategories.appendChild(option);
+    noteCategory.appendChild(option);
   });
 }
 
