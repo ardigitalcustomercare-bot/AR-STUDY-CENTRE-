@@ -260,19 +260,19 @@ filterChips.addEventListener("click", (e) => {
 const defaultCategories = ['BCA', 'Class 12', 'Class 11', 'PYQ'];
 let categories = JSON.parse(localStorage.getItem('ar_categories')) || defaultCategories;
 
-const categorySelect = document.getElementById('categorySelect'); // अपनी select ID यहाँ बदलें
+const categorySelect = document.getElementById('noteCategory'); // अपनी select ID यहाँ बदलें
 const newCategoryInput = document.getElementById('newCategoryInput');
 const addCategoryBtn = document.getElementById('addCategoryBtn');
 
 // ड्रॉपडाउन अपडेट करने का फ़ंक्शन
 function updateCategoryDropdown() {
-  if (!categorySelect) return;
-  categorySelect.innerHTML = '';
+  if (!noteCategory) return;
+  noteCategory.innerHTML = '';
   categories.forEach(cat => {
     const option = document.createElement('option');
     option.value = cat;
     option.textContent = cat;
-    categorySelect.appendChild(option);
+    noteCategories.appendChild(option);
   });
 }
 
