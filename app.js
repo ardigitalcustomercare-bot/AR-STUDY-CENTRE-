@@ -294,4 +294,33 @@ if (addCategoryBtn) {
 
 // पेज लोड होने पर ड्रॉपडाउन दिखाना
 updateCategoryDropdown();
+document.addEventListener('DOMContentLoaded', () => {
+  // Stats counter animation
+  const statValues = [6, 50, 12];
+  const statElements = document.querySelectorAll('.stat-badge h3');
+
+  statValues.forEach((target, index) => {
+    if (statElements[index]) {
+      let current = 0;
+      const step = Math.ceil(target / 20);
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          statElements[index].textContent = target + (index === 0 ? '+' : '');
+          clearInterval(timer);
+        } else {
+          statElements[index].textContent = current;
+        }
+      }, 50);
+    }
+  });
+
+  // Grid interaction feedback
+  document.querySelectorAll('.study-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const topic = card.querySelector('h3').textContent;
+      console.log('Opening resource for:', topic);
+    });
+  });
+});
 
