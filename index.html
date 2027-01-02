@@ -147,6 +147,7 @@ body{padding-bottom:75px}section{scroll-margin-top:75px}
   <section data-page="tools">
     <h2>Study Tools</h2>
     <div class="grid">
+      <button class="book" data-go="tests" style="background:#c9622b"><i>📝</i><b>Tests</b></button>
       <button class="book" data-go="timer" style="background:#4f63d9"><i>⏱️</i><b>Focus Timer</b></button>
       <button class="book" data-go="exam" style="background:#1f8f73"><i>📅</i><b>Exam Countdown</b></button>
       <button class="book" data-go="revise" style="background:#8a55c9"><i>🃏</i><b>Quick Revision</b></button>
@@ -171,6 +172,17 @@ body{padding-bottom:75px}section{scroll-margin-top:75px}
         <button class="btn" id="next">Next Card</button>
       </div>
     </div>
+  </section>
+
+  <section data-page="tests">
+    <h2>Tests</h2>
+    <form id="testForm" class="box" hidden>
+      <h3>Upload a test</h3>
+      <input id="testTitle" class="field" placeholder="Test title" required>
+      <textarea id="testText" class="field" rows="8" required placeholder="Q: Which is an input device?&#10;A) Monitor&#10;B) Mouse&#10;C) Printer&#10;D) Speaker&#10;Answer: B&#10;&#10;(leave a blank line between questions)"></textarea>
+      <button class="btn">Upload Test</button>
+    </form>
+    <div id="testArea" style="margin-top:14px"><p>Please sign in to take tests.</p></div>
   </section>
 
   <section id="quiz" class="box" data-page="quiz">
@@ -289,7 +301,7 @@ async function load() {
   } catch (e) { $("grid").textContent = "Could not load notes: " + e.message; }
 }
 
-all(".book").forEach(b => b.onclick = () => {
+all(".book[data-cat]").forEach(b => b.onclick = () => {
   if (auth.currentUser) return openFolder(b.dataset.cat);
   pending = b.dataset.cat;
   openModal();
@@ -423,7 +435,7 @@ document.querySelectorAll("[data-go]").forEach(x => x.onclick = () => {
   location.hash = go === "top" ? "home" : go === "popular" ? "material" : go;
 });
 const route = () => {
-  const names = ["home", "material", "quiz", "tools", "timer", "exam", "revise"];
+  const names = ["home", "material", "quiz", "tools", "timer", "exam", "revise", "tests"];
   const page = names.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
   document.querySelectorAll("[data-page]").forEach(x => x.classList.toggle("off", !x.dataset.page.split(" ").includes(page)));
   el("backBtn").classList.toggle("off", page === "home");
@@ -489,6 +501,104 @@ document.querySelectorAll(".stats b").forEach(b => {
   }, 90);
 });
 }
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, doc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const auth = getAuth(getApp()), db = getFirestore(getApp());
+const $ = id => document.getElementById(id);
+const area = $("testArea");
+const add = (tag, text, parent = area, cls = "") => {
+  const e = document.createElement(tag);
+  e.textContent = text; e.className = cls; parent.append(e);
+  return e;
+};
+
+async function list() {
+  area.textContent = "Loading tests...";
+  try {
+    const snap = await getDocs(collection(db, "tests"));
+    area.textContent = snap.size ? "" : "No tests uploaded yet.";
+    snap.forEach(d => {
+      const t = d.data(), box = add("div", "", area, "box");
+      box.style.marginBottom = "12px";
+      add("h3", `${t.title} (${t.questions.length} questions)`, box);
+      add("button", "Open", box, "btn").onclick = () => open(d.id, t).catch(fail);
+    });
+  } catch (e) { fail(e); }
+}
+const fail = e => { area.textContent = "Something went wrong: " + e.message; };
+
+async function open(id, test) {
+  const ref = doc(db, "results", `${id}_${auth.currentUser.uid}`);
+  if ((await getDoc(ref)).exists()) return board(id, test);
+  area.textContent = "";
+  add("h3", test.title);
+  const form = add("form", "");
+  test.questions.forEach((item, i) => {
+    const box = add("fieldset", "", form, "box");
+    box.style.marginBottom = "12px";
+    add("p", `${i + 1}. ${item.q}`, box);
+    item.o.forEach((option, k) => {
+      const label = add("label", "", box);
+      label.style.cssText = "display:block;padding:8px 0";
+      const radio = add("input", "", label);
+      radio.type = "radio"; radio.name = "q" + i; radio.value = k;
+      label.append(" " + option);
+    });
+  });
+  const submit = add("button", "Submit Test", form, "btn");
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (!confirm("Submit your answers? You get only one attempt.")) return;
+    submit.disabled = true;
+    const data = new FormData(form);
+    const score = test.questions.filter((item, i) => data.get("q" + i) === String(item.a)).length;
+    try {
+      await setDoc(ref, {
+        testId: id, uid: auth.currentUser.uid, score,
+        name: auth.currentUser.displayName || auth.currentUser.email.split("@")[0],
+        createdAt: serverTimestamp()
+      });
+      await board(id, test);
+    } catch (err) { alert(err.message); submit.disabled = false; }
+  };
+}
+
+async function board(id, test) {
+  const snap = await getDocs(query(collection(db, "results"), where("testId", "==", id)));
+  const rows = snap.docs.map(d => d.data()).sort((a, b) => b.score - a.score);
+  const mine = rows.find(x => x.uid === auth.currentUser.uid);
+  area.textContent = "";
+  add("h3", `Your score: ${mine?.score ?? "-"} / ${test.questions.length}`);
+  add("h3", "🏆 Leaderboard");
+  const ol = add("ol", "", area, "box");
+  ol.style.paddingLeft = "40px";
+  rows.slice(0, 20).forEach(x => add("li", `${x.name} - ${x.score}/${test.questions.length}`, ol));
+  add("button", "All Tests", area, "btn").onclick = list;
+}
+
+$("testForm").onsubmit = async e => {
+  e.preventDefault();
+  const questions = $("testText").value.trim().split(/\n\s*\n/).map(block => {
+    const m = block.trim().match(/^Q:\s*(.+)\n\s*A\)\s*(.+)\n\s*B\)\s*(.+)\n\s*C\)\s*(.+)\n\s*D\)\s*(.+)\n\s*Answer:\s*([A-D])$/i);
+    return m && { q: m[1], o: m.slice(2, 6), a: "ABCD".indexOf(m[6].toUpperCase()) };
+  });
+  const bad = questions.findIndex(x => !x);
+  if (bad > -1) return alert(`Check the format of question ${bad + 1}.`);
+  try {
+    await addDoc(collection(db, "tests"), { title: $("testTitle").value.trim(), questions });
+    e.target.reset();
+    await list();
+  } catch (err) { alert(err.message); }
+};
+
+onAuthStateChanged(auth, user => {
+  $("testForm").hidden = user?.email !== "rajankit22820@gmail.com";
+  if (user) list(); else area.textContent = "Please sign in to take tests.";
+});
 </script>
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(console.log);
