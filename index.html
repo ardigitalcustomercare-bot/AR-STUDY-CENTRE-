@@ -249,6 +249,30 @@ async function loadUsers() {
   } catch (e) { console.log(e.message); }
 }
 </script>
+// Popular Resources cards
+let pending = null;
+const openFolder = i => {
+  const folder = document.querySelectorAll(".folder-card")[i + 1];
+  selectFolder(["BCA", "Class 12", "Class 11", "PYQs"][i], folder);
+  $("studyHub").scrollIntoView({ behavior: "smooth" });
+};
+document.querySelectorAll(".study-card").forEach((card, i) => {
+  card.style.cursor = "pointer";
+  card.onclick = () => {
+    if (auth.currentUser) return openFolder(i);
+    pending = i;
+    openAuthModal("signin");
+    $("authMsg").textContent = "Study material dekhne ke liye pehle Sign In karein.";
+  };
+});
+document.querySelector("#authModal .btn-outline")
+  .addEventListener("click", () => pending = null);
+onAuthStateChanged(auth, user => {
+  if (user && pending !== null) {
+    openFolder(pending);
+    pending = null;
+  }
+});  
 <script>
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(console.log);
 </script>
